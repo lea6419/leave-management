@@ -16,16 +16,11 @@ public class LeaveRequestService(LeaveDbContext db)
             .OrderByDescending(r => r.StartDate)
             .ToListAsync();
 
-    public Task<List<LeaveRequest>> SearchByEmployeeNameAsync(string name)
-    {
-        // Moved here unchanged from the controller. Known issue (SQL injection), fixed in its own step.
-        var sql = "SELECT * FROM \"LeaveRequests\" WHERE \"EmployeeId\" IN " +
-                  "(SELECT \"Id\" FROM \"Employees\" WHERE \"Name\" LIKE '%" + name + "%')";
-
-        return db.LeaveRequests
-            .FromSqlRaw(sql)
+    // The name goes to the database as a parameter, never as part of the SQL text.
+    public Task<List<LeaveRequest>> SearchByEmployeeNameAsync(string name) =>
+        db.LeaveRequests
+            .Where(r => EF.Functions.Like(r.Employee!.Name, "%" + name + "%"))
             .ToListAsync();
-    }
 
     /// <exception cref="NotFoundException">The employee does not exist.</exception>
     /// <exception cref="DomainValidationException">Invalid dates or not enough balance.</exception>
