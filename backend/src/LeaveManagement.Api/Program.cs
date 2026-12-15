@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 using LeaveManagement.Api.Data;
+using LeaveManagement.Api.Middleware;
+using LeaveManagement.Api.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,9 +20,15 @@ builder.Services.AddDbContext<LeaveDbContext>(options =>
         options.UseNpgsql(builder.Configuration.GetConnectionString("Leave"));
 });
 
-// POC returns EF entities straight from the controller, which have circular
-// navigations (LeaveRequest <-> Employee). Tolerate the cycles so the app runs;
-// returning DTOs instead is a fair improvement for a candidate to suggest.
+builder.Services.AddScoped<LeaveRequestService>();
+builder.Services.AddScoped<EmployeeService>();
+
+// Business exceptions -> ProblemDetails with the matching status code.
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+
+// The API still returns EF entities, which have circular navigations
+// (LeaveRequest <-> Employee). Tolerate the cycles until responses move to DTOs.
 builder.Services.AddControllers()
     .AddJsonOptions(o =>
         o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
@@ -44,6 +52,7 @@ using (var scope = app.Services.CreateScope())
     LeaveDbContext.Seed(db);
 }
 
+app.UseExceptionHandler();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("AllowAngular");
