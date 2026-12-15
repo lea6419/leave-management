@@ -9,3 +9,14 @@ button {
 button:hover {
   background: #186faf;
 }
+
+.load-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #DC2626;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #DC2626;
+}
