@@ -69,6 +69,25 @@ public class LeaveRequestService(LeaveDbContext db)
     /// <exception cref="DomainValidationException">Approving it would exceed the vacation quota.</exception>
     public async Task<LeaveRequest> ApproveAsync(int id)
     {
+        // Two approvals for the same employee must not both pass the balance check and
+        // together exceed the quota. The read-check-update below runs in one transaction,
+        // and on PostgreSQL it first locks the employee's row: concurrent approvals for
+        // that employee wait in line, and each one sees what the previous one committed.
+        // SQLite has no row locks; there the transaction itself takes the database write
+        // lock when it begins, which serializes all approvals (coarser, same result).
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        var employeeId = await db.LeaveRequests
+            .Where(r => r.Id == id)
+            .Select(r => (int?)r.EmployeeId)
+            .FirstOrDefaultAsync()
+            ?? throw new NotFoundException("Leave request not found");
+
+        if (db.Database.IsNpgsql())
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM \"Employees\" WHERE \"Id\" = {employeeId} FOR UPDATE");
+
+        // Read the request only after the lock, so its status is current.
         var request = await db.LeaveRequests
             .Include(r => r.Employee)
             .FirstOrDefaultAsync(r => r.Id == id)
@@ -87,6 +106,7 @@ public class LeaveRequestService(LeaveDbContext db)
 
         request.Status = LeaveStatus.Approved;
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return request;
     }
