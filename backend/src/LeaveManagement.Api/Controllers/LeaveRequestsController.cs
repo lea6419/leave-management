@@ -24,4 +24,10 @@ public class LeaveRequestsController(LeaveRequestService service) : ControllerBa
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateLeaveRequestDto dto) =>
         Ok(await service.CreateAsync(dto));
+
+    // POST /api/leave-requests/5/approve
+    // 404 if it does not exist, 409 if already approved/rejected, 400 if over the quota.
+    [HttpPost("{id:int}/approve")]
+    public async Task<IActionResult> Approve(int id) =>
+        Ok(await service.ApproveAsync(id));
 }

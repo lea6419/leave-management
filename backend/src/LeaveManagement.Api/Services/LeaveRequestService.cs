@@ -41,14 +41,7 @@ public class LeaveRequestService(LeaveDbContext db)
 
         if (dto.Type == LeaveType.Vacation)
         {
-            // Vacation days already approved in the same calendar year as the request.
-            var year = dto.StartDate.Year;
-            var used = await db.LeaveRequests
-                .Where(r => r.EmployeeId == dto.EmployeeId
-                            && r.Type == LeaveType.Vacation
-                            && r.Status == LeaveStatus.Approved
-                            && r.StartDate.Year == year)
-                .SumAsync(r => r.Days);
+            var used = await GetApprovedVacationDaysAsync(dto.EmployeeId, dto.StartDate.Year);
 
             // The request must fit in what is left of the quota, not in the whole quota.
             if (used + days > employee.AnnualQuota)
@@ -70,4 +63,40 @@ public class LeaveRequestService(LeaveDbContext db)
 
         return request;
     }
+
+    /// <exception cref="NotFoundException">The leave request does not exist.</exception>
+    /// <exception cref="ConflictException">The request was already approved or rejected.</exception>
+    /// <exception cref="DomainValidationException">Approving it would exceed the vacation quota.</exception>
+    public async Task<LeaveRequest> ApproveAsync(int id)
+    {
+        var request = await db.LeaveRequests
+            .Include(r => r.Employee)
+            .FirstOrDefaultAsync(r => r.Id == id)
+            ?? throw new NotFoundException("Leave request not found");
+
+        if (request.Status != LeaveStatus.Pending)
+            throw new ConflictException($"Leave request is already {request.Status.ToString().ToLowerInvariant()}");
+
+        // Balance is checked again here: other requests may have been approved since this one was submitted.
+        if (request.Type == LeaveType.Vacation)
+        {
+            var used = await GetApprovedVacationDaysAsync(request.EmployeeId, request.StartDate.Year);
+            if (used + request.Days > request.Employee!.AnnualQuota)
+                throw new DomainValidationException("Not enough vacation balance");
+        }
+
+        request.Status = LeaveStatus.Approved;
+        await db.SaveChangesAsync();
+
+        return request;
+    }
+
+    // Vacation days already approved for the employee in the given calendar year.
+    private Task<int> GetApprovedVacationDaysAsync(int employeeId, int year) =>
+        db.LeaveRequests
+            .Where(r => r.EmployeeId == employeeId
+                        && r.Type == LeaveType.Vacation
+                        && r.Status == LeaveStatus.Approved
+                        && r.StartDate.Year == year)
+            .SumAsync(r => r.Days);
 }

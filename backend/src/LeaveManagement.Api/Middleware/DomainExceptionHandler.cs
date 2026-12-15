@@ -16,6 +16,7 @@ public class DomainExceptionHandler(
         var (status, title, detail) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not found", exception.Message),
+            ConflictException => (StatusCodes.Status409Conflict, "Conflict", exception.Message),
             DomainValidationException => (StatusCodes.Status400BadRequest, "Invalid request", exception.Message),
             // Malformed or oversized requests rejected by the server already carry
             // their own status (400, 413...). Keep it instead of turning it into a 500.
