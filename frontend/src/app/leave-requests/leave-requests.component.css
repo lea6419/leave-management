@@ -10,6 +10,40 @@ button:hover {
   background: #186faf;
 }
 
+button:disabled {
+  background: #9fb3c8;
+  cursor: not-allowed;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #16a34a;
+  border-radius: 4px;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.notice-close {
+  background: transparent;
+  color: #166534;
+  font-size: 1.1rem;
+  padding: 0 0.25rem;
+}
+
+.notice-close:hover {
+  background: transparent;
+}
+
+.row-error {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: #DC2626;
+}
+
 .load-error {
   display: flex;
   align-items: center;

@@ -2,6 +2,11 @@
 
 <!-- TODO (candidate): add the "new request" form here, with validation. -->
 
+<div *ngIf="notice()" class="notice" role="status">
+  <span>{{ notice() }}</span>
+  <button type="button" class="notice-close" aria-label="Close" (click)="notice.set(null)">&times;</button>
+</div>
+
 <div *ngIf="loading()">Loading...</div>
 
 <div *ngIf="!loading() && loadError()" class="load-error" role="alert">
@@ -32,7 +37,11 @@
       <td>{{ r.days }}</td>
       <td>{{ statusLabels[r.status] }}</td>
       <td>
-        <button *ngIf="r.status === LeaveStatus.Pending" type="button" (click)="approve(r.id)">Approve</button>
+        <button *ngIf="r.status === LeaveStatus.Pending" type="button"
+                [disabled]="approvingIds().has(r.id)" (click)="approve(r)">
+          {{ approvingIds().has(r.id) ? 'Approving...' : 'Approve' }}
+        </button>
+        <div *ngIf="rowErrors()[r.id] as error" class="row-error" role="alert">{{ error }}</div>
       </td>
     </tr>
   </tbody>
