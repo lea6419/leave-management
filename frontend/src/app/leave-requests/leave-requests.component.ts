@@ -11,11 +11,12 @@ import {
 } from '../models/leave-request.model';
 import { LeaveRequestsService } from '../services/leave-requests.service';
 import { toErrorMessage } from '../services/http-error';
+import { LeaveRequestFormComponent } from './leave-request-form/leave-request-form.component';
 
 @Component({
   selector: 'app-leave-requests',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LeaveRequestFormComponent],
   templateUrl: './leave-requests.component.html',
   styleUrls: ['./leave-requests.component.css']
 })
@@ -53,6 +54,13 @@ export class LeaveRequestsComponent implements OnInit {
         next: (requests) => this.requests.set(requests),
         error: (error) => this.loadError.set(toErrorMessage(error))
       });
+  }
+
+  // A new request from the form: add it locally, in the API's order (newest start date first), without a reload.
+  onCreated(request: LeaveRequest): void {
+    this.requests.update((list) =>
+      [...list, request].sort((a, b) => b.startDate.localeCompare(a.startDate)));
+    this.notice.set(`Request #${request.id} submitted.`);
   }
 
   approve(request: LeaveRequest): void {

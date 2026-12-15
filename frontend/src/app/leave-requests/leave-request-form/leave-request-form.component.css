@@ -1,0 +1,89 @@
+.request-form {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 4px;
+}
+
+h3 {
+  margin: 0 0 0.75rem;
+  color: #243b53;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+label,
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334e68;
+}
+
+select,
+input {
+  height: 34px;
+  padding: 0 0.5rem;
+  border: 1px solid #bcccdc;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.employee { width: 200px; }
+.type { width: 150px; }
+input[type="date"] { width: 160px; }
+
+.invalid {
+  border-color: #DC2626;
+}
+
+.error {
+  max-width: 200px;
+  font-size: 0.8rem;
+  color: #DC2626;
+}
+
+.days-value {
+  height: 34px;
+  line-height: 34px;
+  font-weight: 600;
+}
+
+button {
+  align-self: flex-end;
+  height: 34px;
+  padding: 0 1rem;
+  background: #2680c2;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+}
+
+button:hover {
+  background: #186faf;
+}
+
+button:disabled {
+  background: #9fb3c8;
+  cursor: not-allowed;
+}
+
+.form-error {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #DC2626;
+  border-radius: 4px;
+  background: #fef2f2;
+  color: #DC2626;
+}

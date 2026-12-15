@@ -1,0 +1,48 @@
+<form class="request-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h3>New request</h3>
+
+  <div *ngIf="serverError()" class="form-error" role="alert">{{ serverError() }}</div>
+
+  <div class="fields">
+    <div class="field">
+      <label for="employeeId">Employee</label>
+      <select id="employeeId" class="employee" formControlName="employeeId" [class.invalid]="isInvalid('employeeId')">
+        <option [ngValue]="null" disabled>Select employee...</option>
+        <option *ngFor="let e of employees()" [ngValue]="e.id">{{ e.name }}</option>
+      </select>
+      <small *ngIf="isInvalid('employeeId')" class="error">Employee is required.</small>
+    </div>
+
+    <div class="field">
+      <label for="type">Type</label>
+      <select id="type" class="type" formControlName="type" [class.invalid]="isInvalid('type')">
+        <option [ngValue]="null" disabled>Select type...</option>
+        <option *ngFor="let t of leaveTypes" [ngValue]="t.value">{{ t.label }}</option>
+      </select>
+      <small *ngIf="isInvalid('type')" class="error">Leave type is required.</small>
+    </div>
+
+    <div class="field">
+      <label for="startDate">Start date</label>
+      <input id="startDate" type="date" formControlName="startDate" [class.invalid]="isInvalid('startDate')">
+      <small *ngIf="isInvalid('startDate')" class="error">Start date is required.</small>
+    </div>
+
+    <div class="field">
+      <label for="endDate">End date</label>
+      <input id="endDate" type="date" formControlName="endDate"
+             [class.invalid]="isInvalid('endDate') || showDateRangeError">
+      <small *ngIf="isInvalid('endDate')" class="error">End date is required.</small>
+      <small *ngIf="showDateRangeError" class="error">End date must be on or after the start date.</small>
+    </div>
+
+    <div class="field days">
+      <span class="label">Days</span>
+      <span class="days-value">{{ days ?? '-' }}</span>
+    </div>
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Submitting...' : 'Submit request' }}
+    </button>
+  </div>
+</form>
